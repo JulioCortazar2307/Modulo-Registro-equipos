@@ -14,15 +14,26 @@ if(isset($_POST['registrar'])){
   $serial = $_POST['serial'];
   $marca = $_POST['marca'];
   $modelo = $_POST['modelo'];
-  $sql = $con ->prepare("INSERT INTO dis_computo (`serial`,`doc`,`marca`,`modelo`) VALUES (?,?,?,?)");
-  $sql ->execute([$doc_user,$serial,$marca,$modelo]);
 
+  // Verificar si el usuario existe
+  $verificar = $con->prepare("SELECT * FROM usuarios WHERE documento = ?");
+  $verificar->execute([$doc_user]);
+  $user = $verificar->fetch(PDO::FETCH_ASSOC);
+
+  if(!$user){
+    echo "<script>alert('El usuario con ese documento no existe. Por favor registre el usuario primero.');</script>";
+    echo "<script>window.location='registro_per.php'</script>";
+    exit;
+  }
+
+  $sql = $con ->prepare("INSERT INTO dis_computo (`serial`,`doc`,`marca`,`modelo`) VALUES (?,?,?,?)");
+  $sql ->execute([$serial, $doc_user, $marca, $modelo]);
 
   $registro = $con->prepare("INSERT INTO registro (`doc`,`serial`,`fecha_registro`) VALUES (?,?,NOW())");
   $registro->execute([$doc_user,$serial]);
 
   echo "<script>alert('dispositivo registrado correctamente');</script>";
-  echo "<script>location.reload()</script>";
+  echo "<script>window.location='index.php'</script>";
 }
 ?>
 <!DOCTYPE html>
@@ -32,16 +43,24 @@ if(isset($_POST['registrar'])){
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Registro de Equipo</title>
-  <!-- Bootstrap 5 -->
+
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="estilos/styles.css">
-   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 </head>
 <body>
-    <?php include("plantillas/header.html"); ?> <!-- aparece un uno en el index aunque no hay echo en este php ni idea por que sea  -->
+      <header>
+
+    <!-- Icono casa -->
+    <a href="index.php"><i class="fas fa-home"></i></a>
+
+    <!-- Icono archivo -->
+    <a href="registro_ar.php"><i class="fas fa-file-alt"></i></a>
+
+  </header>
   <div class="container">
     <div class="form-container">
-      <form action="procesar_equipo.php" method="POST">
+      <form  method="POST">
         
         <h1>Registro de Equipos</h1>
         <!-- Documento del usuario -->

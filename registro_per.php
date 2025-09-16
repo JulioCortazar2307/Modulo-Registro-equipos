@@ -56,7 +56,15 @@ if (isset($_POST['registrar'])) {
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-  <?php include("plantillas/header.html"); ?>
+    <header>
+
+    <!-- Icono casa -->
+    <a href="index.php"><i class="fas fa-home"></i></a>
+
+    <!-- Icono archivo -->
+    <a href="registro_ar.php"><i class="fas fa-file-alt"></i></a>
+
+  </header>
   <div class="container">
     <div class="form-container">
       <form method="POST">
